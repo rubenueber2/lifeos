@@ -56,5 +56,10 @@ create policy "own rows" on public.categories for all to authenticated
 create policy "own rows" on public.goals      for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
+-- Permissões explícitas (valem mesmo com "Grant API access to new tables automatically" desmarcado):
+-- só usuários logados acessam as tabelas, e ainda assim limitados às próprias linhas pelas políticas acima.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.plans, public.categories, public.goals to authenticated;
+
 -- A chave pública (anon) não deve ter acesso nenhum às tabelas.
 revoke all on public.plans, public.categories, public.goals from anon;
