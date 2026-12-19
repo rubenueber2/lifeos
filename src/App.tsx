@@ -4,6 +4,7 @@ import { Dashboard } from '@/pages/Dashboard'
 import { Goals } from '@/pages/Goals'
 import { Planning } from '@/pages/Planning'
 import { Timeline } from '@/pages/Timeline'
+import { AuthGate } from '@/auth'
 import { StoreProvider } from '@/store'
 import { UIProvider, useUI } from '@/ui'
 
@@ -19,11 +20,13 @@ function Router() {
 
 export default function App() {
   return (
-    <StoreProvider>
-      <UIProvider>
-        <AppShell><Router /></AppShell>
-        <GoalDialog />
-      </UIProvider>
-    </StoreProvider>
+    <AuthGate>
+      <StoreProvider>
+        <UIProvider>
+          <AppShell><Router /></AppShell>
+          <GoalDialog />
+        </UIProvider>
+      </StoreProvider>
+    </AuthGate>
   )
 }

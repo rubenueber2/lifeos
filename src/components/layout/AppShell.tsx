@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { CalendarRange, LayoutDashboard, ListTodo, Menu, Moon, Plus, Sparkles, Sun, Target, X } from 'lucide-react'
+import { CalendarRange, LayoutDashboard, ListTodo, LogOut, Menu, Moon, Plus, Sparkles, Sun, Target, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { useTheme } from '@/hooks/useTheme'
+import { useAuth } from '@/auth'
 import { useStore } from '@/store'
 import { useUI, type Page } from '@/ui'
 import { cn } from '@/lib/utils'
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data, dispatch } = useStore()
   const { openGoal, page, filters } = useUI()
   const { dark, toggle } = useTheme()
+  const { logout } = useAuth()
   const [open, setOpen] = useState(false)
 
   return (
@@ -78,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button variant="ghost" size="icon" aria-label={dark ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggle}>
               {dark ? <Sun /> : <Moon />}
             </Button>
+            <Button variant="ghost" size="icon" aria-label="Sair" title="Sair" onClick={logout}><LogOut /></Button>
             <Button onClick={() => openGoal('new', page === 'goals' ? filters.categoryId || undefined : undefined)}><Plus /><span className="hidden sm:inline">Novo objetivo</span><span className="sm:hidden">Novo</span></Button>
           </div>
         </header>
