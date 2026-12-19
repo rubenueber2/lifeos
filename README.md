@@ -50,3 +50,32 @@ src/
 
 Para expandir: a lógica de negócio está isolada em `src/lib` e as mutações em `reducer` (`src/store.tsx`);
 trocar o LocalStorage por uma API exige alterar apenas `src/lib/storage.ts` e o `StoreProvider`.
+
+## Conta e sincronização entre aparelhos (Supabase)
+
+Sem configuração o app funciona **só neste navegador**, com bloqueio por senha local. Com as variáveis abaixo ele passa a usar
+**login por e-mail/senha ou Google** e sincroniza os dados entre aparelhos.
+
+### 1. Criar o projeto
+1. Crie um projeto em <https://supabase.com> (plano gratuito).
+2. **SQL Editor** → cole e rode o conteúdo de [`supabase/schema.sql`](supabase/schema.sql). Ele cria as tabelas e as regras (RLS) que
+   isolam os dados de cada usuário.
+3. **Project Settings → API**: copie a **Project URL** e a chave **anon/publishable**. Nunca use a chave `service_role` no app.
+
+### 2. Autenticação
+- **Authentication → URL Configuration**: em *Site URL* coloque `https://rubenueber2.github.io/lifeos/`; em *Redirect URLs* adicione
+  esse endereço e `http://localhost:5173/`.
+- **Login com Google**: no [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crie um *OAuth client ID* do tipo
+  *Web application* com o *Authorized redirect URI* `https://SEU-PROJETO.supabase.co/auth/v1/callback`. Depois, em
+  **Authentication → Providers → Google**, ative e cole o *Client ID* e o *Client secret*.
+- Opcional: em **Authentication → Providers → Email**, mantenha "Confirm email" ligado.
+
+### 3. Conectar o app
+- Local: copie `.env.example` para `.env.local` e preencha.
+- Produção (GitHub Pages): em *Settings → Secrets and variables → Actions → Variables*, crie `VITE_SUPABASE_URL` e
+  `VITE_SUPABASE_ANON_KEY` (ou `gh variable set`). Um novo deploy aplica a configuração.
+
+### Como a sincronização funciona
+Cada aparelho mantém uma cópia local (o app abre rápido e funciona offline). Alterações são enviadas ~1 s depois de editar; ao abrir o
+app, voltar à aba ou reconectar, ele busca as mudanças feitas em outros aparelhos. Em edições simultâneas da mesma linha vale a
+última gravação. Se o aparelho já tinha dados locais e a conta também, o app pergunta qual manter.

@@ -4,8 +4,9 @@ import { Dashboard } from '@/pages/Dashboard'
 import { Goals } from '@/pages/Goals'
 import { Planning } from '@/pages/Planning'
 import { Timeline } from '@/pages/Timeline'
-import { AuthGate } from '@/auth'
+import { AuthGate, useAuth } from '@/auth'
 import { StoreProvider } from '@/store'
+import { CloudSync } from '@/sync'
 import { UIProvider, useUI } from '@/ui'
 
 function Router() {
@@ -18,15 +19,24 @@ function Router() {
   }
 }
 
+/** Só existe no modo nuvem: liga a sincronização com o Supabase. */
+function Sync() {
+  const { user } = useAuth()
+  return user ? <CloudSync userId={user.id} /> : null
+}
+
 export default function App() {
   return (
     <AuthGate>
-      <StoreProvider>
-        <UIProvider>
-          <AppShell><Router /></AppShell>
-          <GoalDialog />
-        </UIProvider>
-      </StoreProvider>
+      {(initial) => (
+        <StoreProvider initial={initial}>
+          <Sync />
+          <UIProvider>
+            <AppShell><Router /></AppShell>
+            <GoalDialog />
+          </UIProvider>
+        </StoreProvider>
+      )}
     </AuthGate>
   )
 }

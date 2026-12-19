@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { CalendarRange, LayoutDashboard, ListTodo, LogOut, Menu, Moon, Plus, Sparkles, Sun, Target, X } from 'lucide-react'
+import { CalendarRange, Cloud, CloudOff, LayoutDashboard, ListTodo, LogOut, Menu, Moon, Plus, RefreshCw, Sparkles, Sun, Target, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { useTheme } from '@/hooks/useTheme'
 import { useAuth } from '@/auth'
+import { useSyncStatus } from '@/lib/syncStatus'
 import { useStore } from '@/store'
 import { useUI, type Page } from '@/ui'
 import { cn } from '@/lib/utils'
@@ -43,7 +44,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data, dispatch } = useStore()
   const { openGoal, page, filters } = useUI()
   const { dark, toggle } = useTheme()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
+  const sync = useSyncStatus()
   const [open, setOpen] = useState(false)
 
   return (
@@ -80,13 +82,30 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button variant="ghost" size="icon" aria-label={dark ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggle}>
               {dark ? <Sun /> : <Moon />}
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Sair" title="Sair" onClick={logout}><LogOut /></Button>
+            {user && <SyncBadge status={sync} />}
+            <Button variant="ghost" size="icon" aria-label="Sair" title={user ? `Sair (${user.email})` : 'Sair'} onClick={logout}><LogOut /></Button>
             <Button onClick={() => openGoal('new', page === 'goals' ? filters.categoryId || undefined : undefined)}><Plus /><span className="hidden sm:inline">Novo objetivo</span><span className="sm:hidden">Novo</span></Button>
           </div>
         </header>
         <main className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>
+  )
+}
+
+const SYNC_LABEL = {
+  idle: 'Aguardando', syncing: 'Sincronizando…', synced: 'Sincronizado',
+  offline: 'Sem conexão — alterações serão enviadas ao reconectar', error: 'Falha ao sincronizar — tentaremos de novo',
+} as const
+
+function SyncBadge({ status }: { status: keyof typeof SYNC_LABEL }) {
+  const Icon = status === 'syncing' ? RefreshCw : status === 'offline' || status === 'error' ? CloudOff : Cloud
+  return (
+    <span role="status" title={SYNC_LABEL[status]} aria-label={SYNC_LABEL[status]}
+      className={cn('flex items-center gap-1 px-1 text-xs', status === 'error' || status === 'offline' ? 'text-destructive' : 'text-muted-foreground')}>
+      <Icon className={cn('size-4', status === 'syncing' && 'animate-spin')} />
+      <span className="hidden sm:inline">{status === 'synced' ? 'Sincronizado' : status === 'syncing' ? 'Sincronizando' : status === 'offline' ? 'Offline' : status === 'error' ? 'Erro' : ''}</span>
+    </span>
   )
 }
 

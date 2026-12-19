@@ -1,5 +1,6 @@
 import type { AppData, Goal, Priority } from '@/types'
 import { normalizeProgress } from './goals'
+import type { Snapshot } from './remote'
 import { DEFAULT_CATEGORIES, sampleData } from './seed'
 
 export const STORAGE_KEY = 'lifeos:data:v1'
@@ -73,6 +74,27 @@ export const loadData = (): AppData => {
   } catch { /* dados corrompidos ou storage indisponível */ }
   return sampleData()
 }
+
+/** Dados salvos neste navegador, ou null se nunca houve (sem cair no exemplo). */
+export const readLocal = (): AppData | null => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? parseImport(raw) : null
+  } catch { return null }
+}
+export const clearLocal = (): void => { try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ } }
+
+const syncKey = (userId: string) => `lifeos:sync:${userId}`
+export const readKnown = (userId: string): Snapshot | null => {
+  try {
+    const s = JSON.parse(localStorage.getItem(syncKey(userId)) ?? 'null')
+    return s && s.plans && s.categories && s.goals ? s : null
+  } catch { return null }
+}
+export const writeKnown = (userId: string, snap: Snapshot): void => {
+  try { localStorage.setItem(syncKey(userId), JSON.stringify(snap)) } catch { /* ignore */ }
+}
+export const clearKnown = (userId: string): void => { try { localStorage.removeItem(syncKey(userId)) } catch { /* ignore */ } }
 
 export const saveData = (data: AppData): void => {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)) } catch { /* quota/privado */ }
