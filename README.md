@@ -65,7 +65,7 @@ Sem configuração o app funciona **só neste navegador**, com bloqueio por senh
 ### 2. Autenticação
 - **Authentication → URL Configuration**: em *Site URL* coloque `https://rubenueber2.github.io/lifeos/`; em *Redirect URLs* adicione
   esse endereço e `http://localhost:5173/`.
-- **Login com Google**: no [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crie um *OAuth client ID* do tipo
+- **Login com Google** (opcional; o botão só aparece com a variável `VITE_ENABLE_GOOGLE=true`): no [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crie um *OAuth client ID* do tipo
   *Web application* com o *Authorized redirect URI* `https://SEU-PROJETO.supabase.co/auth/v1/callback`. Depois, em
   **Authentication → Providers → Google**, ative e cole o *Client ID* e o *Client secret*.
 - Opcional: em **Authentication → Providers → Email**, mantenha "Confirm email" ligado.

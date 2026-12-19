@@ -7,6 +7,8 @@ import { supabase } from '@/lib/supabase'
 
 const redirectTo = () => `${window.location.origin}${window.location.pathname}`
 const MIN_PASSWORD = 8
+/** O botão do Google só aparece quando o provedor foi configurado no Supabase (VITE_ENABLE_GOOGLE=true). */
+const GOOGLE_ENABLED = import.meta.env.VITE_ENABLE_GOOGLE === 'true'
 
 /** Traduz as mensagens mais comuns do Supabase Auth. */
 const friendly = (message: string): string => {
@@ -86,7 +88,7 @@ export function CloudLogin() {
           <p className="text-sm text-muted-foreground">{title} para acessar seus objetivos em qualquer aparelho.</p>
         </div>
 
-        {mode !== 'forgot' && (
+        {mode !== 'forgot' && GOOGLE_ENABLED && (
           <>
             <Button variant="outline" className="w-full" onClick={google}><GoogleIcon />Continuar com Google</Button>
             <div className="my-4 flex items-center gap-3 text-[11px] text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
