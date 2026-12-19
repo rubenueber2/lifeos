@@ -70,21 +70,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="min-w-0 lg:pl-60">
-        <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/80 px-4 py-3 backdrop-blur sm:px-6">
-          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menu" onClick={() => setOpen(true)}><Menu /></Button>
-          <Select
-            aria-label="Planejamento ativo" className="w-auto max-w-[200px] sm:max-w-xs"
-            value={data.activePlanId} onChange={(e) => dispatch({ type: 'plan/select', id: e.target.value })}
-          >
-            {data.plans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.startYear}–{p.endYear})</option>)}
-          </Select>
-          <div className="ml-auto flex items-center gap-2">
-            <Button variant="ghost" size="icon" aria-label={dark ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggle}>
-              {dark ? <Sun /> : <Moon />}
-            </Button>
-            {user && <SyncBadge status={sync} />}
-            <Button variant="ghost" size="icon" aria-label="Sair" title={user ? `Sair (${user.email})` : 'Sair'} onClick={logout}><LogOut /></Button>
-            <Button onClick={() => openGoal('new', page === 'goals' ? filters.categoryId || undefined : undefined)}><Plus /><span className="hidden sm:inline">Novo objetivo</span><span className="sm:hidden">Novo</span></Button>
+        <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+          {/* mesmo container do <main>, para o botão alinhar com o conteúdo em telas largas */}
+          <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:px-6">
+            <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Abrir menu" onClick={() => setOpen(true)}><Menu /></Button>
+            <Select
+              aria-label="Planejamento ativo" className="min-w-0 flex-1 sm:w-auto sm:max-w-xs sm:flex-none"
+              value={data.activePlanId} onChange={(e) => dispatch({ type: 'plan/select', id: e.target.value })}
+            >
+              {data.plans.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.startYear}–{p.endYear})</option>)}
+            </Select>
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+              <Button variant="ghost" size="icon" aria-label={dark ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggle}>
+                {dark ? <Sun /> : <Moon />}
+              </Button>
+              {user && <SyncBadge status={sync} />}
+              <Button variant="ghost" size="icon" aria-label="Sair" title={user ? `Sair (${user.email})` : 'Sair'} onClick={logout}><LogOut /></Button>
+              <Button onClick={() => openGoal('new', page === 'goals' ? filters.categoryId || undefined : undefined)}><Plus /><span className="hidden sm:inline">Novo objetivo</span><span className="sm:hidden">Novo</span></Button>
+            </div>
           </div>
         </header>
         <main className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6">{children}</main>
