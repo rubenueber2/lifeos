@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress'
 import { PageHeader } from '@/components/layout/AppShell'
 import { computeStats, progressByCategory } from '@/lib/goals'
 import { CATEGORY_COLORS, getIcon, ICONS } from '@/lib/icons'
+import { downloadFile } from '@/lib/export'
 import { parseImport } from '@/lib/storage'
 import { cn, todayISO, uid } from '@/lib/utils'
 import { useStore } from '@/store'
@@ -107,7 +108,7 @@ export function Planning() {
         <Card>
           <CardHeader><CardTitle id="h-data">Dados</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-xs text-muted-foreground">Tudo é salvo neste navegador. Use exportar/importar para levar seus dados a outro aparelho. Importar, exemplo e limpar substituem todos os dados atuais.</p>
+            <p className="mr-auto text-xs text-muted-foreground">Exporte um backup quando quiser. Importar, exemplo e limpar substituem todos os dados atuais.</p>
             <BackupActions />
             <DataAction label="Carregar exemplo" confirmText="Substituir tudo pelo exemplo?" onConfirm={() => dispatch({ type: 'data/sample' })} />
             <DataAction label="Limpar tudo" confirmText="Apagar todos os dados?" destructive onConfirm={() => dispatch({ type: 'data/clear' })} />
@@ -131,12 +132,7 @@ function BackupActions() {
   const [msg, setMsg] = useState('')
 
   const exportData = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `lifeos-backup-${todayISO()}.json`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadFile(`lifeos-backup-${todayISO()}.json`, JSON.stringify(data, null, 2), 'application/json')
     setMsg('Backup exportado.')
   }
 
@@ -175,16 +171,17 @@ function PlanForm({ plan, onClose }: { plan: Plan | null; onClose: () => void })
   const { dispatch } = useStore()
   const y = new Date().getFullYear()
   const [name, setName] = useState(plan?.name ?? '')
-  const [start, setStart] = useState(plan?.startYear ?? y + 1)
-  const [end, setEnd] = useState(plan?.endYear ?? y + 5)
+  const [start, setStart] = useState(String(plan?.startYear ?? y + 1))
+  const [end, setEnd] = useState(String(plan?.endYear ?? y + 5))
   const [error, setError] = useState('')
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return setError('Informe um nome.')
-    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1900 || end > 2200) return setError('Informe anos válidos.')
-    if (end < start) return setError('O ano final deve ser igual ou posterior ao inicial.')
-    dispatch({ type: 'plan/save', plan: { id: plan?.id ?? uid(), name: name.trim(), startYear: start, endYear: end } })
+    const startYear = Number(start), endYear = Number(end)
+    if (!/^\d{4}$/.test(start) || !/^\d{4}$/.test(end) || startYear < 1900 || endYear > 2200) return setError('Informe anos válidos, com 4 dígitos.')
+    if (endYear < startYear) return setError('O ano final deve ser igual ou posterior ao inicial.')
+    dispatch({ type: 'plan/save', plan: { id: plan?.id ?? uid(), name: name.trim(), startYear, endYear } })
     onClose()
   }
 
@@ -196,8 +193,8 @@ function PlanForm({ plan, onClose }: { plan: Plan | null; onClose: () => void })
           <Input id="p-name" autoFocus value={name} onChange={(e) => { setName(e.target.value); setError('') }} placeholder="Ex.: Próximos 5 anos" />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div><Label htmlFor="p-start">Ano inicial</Label><Input id="p-start" type="number" value={start} onChange={(e) => setStart(+e.target.value)} /></div>
-          <div><Label htmlFor="p-end">Ano final</Label><Input id="p-end" type="number" value={end} onChange={(e) => setEnd(+e.target.value)} /></div>
+          <div><Label htmlFor="p-start">Ano inicial</Label><Input id="p-start" type="number" inputMode="numeric" value={start} onChange={(e) => { setStart(e.target.value); setError('') }} /></div>
+          <div><Label htmlFor="p-end">Ano final</Label><Input id="p-end" type="number" inputMode="numeric" value={end} onChange={(e) => { setEnd(e.target.value); setError('') }} /></div>
         </div>
         {error && <p className="text-xs text-destructive">{error}</p>}
         <div className="flex justify-end gap-2">

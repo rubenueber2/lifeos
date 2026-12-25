@@ -103,3 +103,18 @@ describe('syncCompletion', () => {
     expect(syncCompletion(mk({ progress: 80, completedAt: '2026-01-05' })).completedAt).toBeUndefined()
   })
 })
+
+import { starterGoals } from './seed'
+describe('starterGoals', () => {
+  it('cria objetivos dentro do período do plano e em categorias existentes', () => {
+    const plan = { id: 'p', name: 'x', startYear: 2027, endYear: 2028 }
+    const cats = [{ id: 'cat-saude', name: 'Saúde', color: '#000', icon: 'heart' }]
+    const gs = starterGoals(plan, cats)
+    expect(gs.length).toBeGreaterThan(0)
+    for (const g of gs) {
+      expect(g.planId).toBe('p')
+      expect(cats.some((c) => c.id === g.categoryId)).toBe(true)
+      expect(g.deadline! >= '2027-01-01' && g.deadline! <= '2028-12-31').toBe(true)
+    }
+  })
+})

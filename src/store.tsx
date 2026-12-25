@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import type { AppData, Category, Goal, Plan } from '@/types'
 import { loadData, saveData } from '@/lib/storage'
-import { emptyData, sampleData } from '@/lib/seed'
+import { emptyData, sampleData, starterGoals } from '@/lib/seed'
 import { normalizeProgress, syncCompletion } from '@/lib/goals'
 
 export type Action =
   | { type: 'goal/save'; goal: Goal }
   | { type: 'goal/delete'; id: string }
+  | { type: 'goal/addStarters' }
   | { type: 'plan/save'; plan: Plan }
   | { type: 'plan/delete'; id: string }
   | { type: 'plan/select'; id: string }
@@ -23,6 +24,10 @@ export function reducer(state: AppData, action: Action): AppData {
   switch (action.type) {
     case 'goal/save':
       return { ...state, goals: upsert(state.goals, syncCompletion({ ...action.goal, progress: normalizeProgress(action.goal.progress) })) }
+    case 'goal/addStarters': {
+      const plan = state.plans.find((p) => p.id === state.activePlanId) ?? state.plans[0]
+      return state.categories.length === 0 ? state : { ...state, goals: [...state.goals, ...starterGoals(plan, state.categories)] }
+    }
     case 'goal/delete':
       return { ...state, goals: state.goals.filter((g) => g.id !== action.id) }
     case 'plan/save': {

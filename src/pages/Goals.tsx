@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { LayoutGrid, Plus, Search, Table2, X } from 'lucide-react'
+import { LayoutGrid, Plus, Search, Sparkles, Table2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
 import { EmptyState, PageHeader } from '@/components/layout/AppShell'
@@ -17,7 +17,7 @@ const readView = (): View => {
 }
 
 export function Goals() {
-  const { data, planGoals } = useStore()
+  const { data, dispatch, planGoals } = useStore()
   const { filters, setFilters, openGoal } = useUI()
   const [view, setViewState] = useState<View>(readView)
   const setView = (v: View) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* ignore */ } }
@@ -73,6 +73,7 @@ export function Goals() {
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={() => openGoal('new', filters.categoryId || undefined)}><Plus />Novo objetivo</Button>
               {hasFilter && <Button variant="outline" onClick={() => setFilters(EMPTY_FILTERS)}>Limpar filtros</Button>}
+              {planGoals.length === 0 && <Button variant="outline" onClick={() => dispatch({ type: 'goal/addStarters' })}><Sparkles />Começar com sugestões</Button>}
             </div>
           }
         />

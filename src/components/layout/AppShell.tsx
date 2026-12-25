@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CalendarRange, Cloud, CloudOff, LayoutDashboard, ListTodo, LogOut, Menu, Moon, Plus, RefreshCw, Sparkles, Sun, Target, X } from 'lucide-react'
+import { CalendarRange, Cloud, CloudOff, LayoutDashboard, ListTodo, LogOut, Menu, Moon, Plus, RefreshCw, Settings as SettingsIcon, Sparkles, Sun, Target, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { useTheme } from '@/hooks/useTheme'
@@ -14,6 +14,7 @@ const NAV: { id: Page; label: string; icon: typeof Target }[] = [
   { id: 'planning', label: 'Planejamento', icon: Target },
   { id: 'goals', label: 'Objetivos', icon: ListTodo },
   { id: 'timeline', label: 'Timeline', icon: CalendarRange },
+  { id: 'settings', label: 'Conta', icon: SettingsIcon },
 ]
 
 function Nav({ onPick }: { onPick?: () => void }) {
@@ -53,7 +54,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-6 border-r border-border bg-card/60 py-5 backdrop-blur lg:flex">
         <Logo />
         <div className="px-3"><Nav /></div>
-        <p className="mt-auto px-6 text-[11px] text-muted-foreground">Dados salvos neste navegador (LocalStorage).</p>
+        <p className="mt-auto px-6 text-[11px] text-muted-foreground">
+          {user ? 'Seus dados ficam na sua conta e são sincronizados entre aparelhos.' : 'Dados salvos neste navegador (LocalStorage).'}
+        </p>
       </aside>
 
       {open && (

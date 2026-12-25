@@ -15,6 +15,8 @@ import type { AppData } from '@/types'
 
 interface Auth {
   logout: () => void
+  /** Apaga a conta e todos os dados (LGPD). Retorna uma mensagem de erro, ou null se deu certo. Só no modo nuvem. */
+  deleteAccount: (() => Promise<string | null>) | null
   /** Presente só no modo nuvem. */
   user: { id: string; email: string } | null
 }
@@ -36,7 +38,7 @@ export function AuthGate({ children }: { children: Render }) {
 function LocalGate({ children }: { children: Render }) {
   const [open, setOpen] = useState(isUnlocked)
   const logout = useCallback(() => { lock(); setOpen(false) }, [])
-  const value = useMemo<Auth>(() => ({ logout, user: null }), [logout])
+  const value = useMemo<Auth>(() => ({ logout, deleteAccount: null, user: null }), [logout])
   if (!open) return <Login onSuccess={() => { unlock(); setOpen(true) }} />
   return <Ctx.Provider value={value}>{children(undefined)}</Ctx.Provider>
 }
@@ -83,6 +85,19 @@ function CloudBoot({ userId, email, children }: { userId: string; email: string;
     await supabase?.auth.signOut()
   }, [userId])
 
+  const deleteAccount = useCallback(async (): Promise<string | null> => {
+    if (!supabase) return 'Indisponível.'
+    const { error } = await supabase.rpc('delete_my_account')
+    if (error) {
+      return /could not find|does not exist|schema cache/i.test(error.message)
+        ? 'A exclusão de conta ainda não foi habilitada no servidor. Fale com o suporte.'
+        : /failed to fetch|network/i.test(error.message) ? 'Sem conexão com o servidor. Tente novamente.' : error.message
+    }
+    clearLocal(); clearKnown(userId)
+    await supabase.auth.signOut()
+    return null
+  }, [userId])
+
   useEffect(() => {
     let cancelled = false
     ;(async () => {
@@ -106,7 +121,7 @@ function CloudBoot({ userId, email, children }: { userId: string; email: string;
     return () => { cancelled = true }
   }, [userId, attempt])
 
-  const value = useMemo<Auth>(() => ({ logout: () => { void logout() }, user: { id: userId, email } }), [logout, userId, email])
+  const value = useMemo<Auth>(() => ({ logout: () => { void logout() }, deleteAccount, user: { id: userId, email } }), [logout, deleteAccount, userId, email])
 
   if (boot.kind === 'loading') return <Splash text="Carregando seus dados…" />
   if (boot.kind === 'error') {

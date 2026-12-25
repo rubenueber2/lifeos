@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock, Target } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, Sparkles, Target } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { EmptyState, PageHeader } from '@/components/layout/AppShell'
 import { CategoryChip, STATUS_COLOR } from '@/features/badges'
-import { computeStats, goalsPerYear, progressByCategory, upcomingGoals } from '@/lib/goals'
+import { computeStats, goalsPerYear, isOverdue, progressByCategory, sortByDeadline, upcomingGoals } from '@/lib/goals'
 import { formatDate } from '@/lib/utils'
 import { useStore } from '@/store'
 import { useUI } from '@/ui'
@@ -33,14 +33,19 @@ function Stat({ label, value, icon, tone, onClick }: { label: string; value: num
 }
 
 export function Dashboard() {
-  const { data, planGoals, activePlan } = useStore()
+  const { data, dispatch, planGoals, activePlan } = useStore()
   const { showGoals, openGoal } = useUI()
 
   if (planGoals.length === 0) {
     return (
       <>
         <PageHeader title="Dashboard" subtitle={`${activePlan.name} · ${activePlan.startYear}–${activePlan.endYear}`} />
-        <EmptyState title="Nenhum objetivo ainda" text="Crie seu primeiro objetivo para começar a acompanhar seu planejamento." action={<Button onClick={() => openGoal('new')}>Criar objetivo</Button>} />
+        <EmptyState title="Nenhum objetivo ainda" text="Crie seu primeiro objetivo para começar a acompanhar seu planejamento." action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button onClick={() => openGoal('new')}>Criar objetivo</Button>
+            <Button variant="outline" onClick={() => dispatch({ type: 'goal/addStarters' })}><Sparkles />Começar com sugestões</Button>
+          </div>
+        } />
       </>
     )
   }
@@ -48,6 +53,7 @@ export function Dashboard() {
   const s = computeStats(planGoals)
   const cats = progressByCategory(planGoals, data.categories).filter((c) => c.total > 0)
   const upcoming = upcomingGoals(planGoals, 5)
+  const late = sortByDeadline(planGoals.filter((g) => isOverdue(g)))
   const statusData = [
     { name: 'Concluídos', value: s.done, color: STATUS_COLOR.done },
     { name: 'Em andamento', value: s.inProgress, color: STATUS_COLOR.in_progress },
@@ -58,6 +64,23 @@ export function Dashboard() {
   return (
     <>
       <PageHeader title="Dashboard" subtitle={`${activePlan.name} · ${activePlan.startYear}–${activePlan.endYear}`} />
+
+      {late.length > 0 && (
+        <Card className="mb-4 border-destructive/40 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-destructive"><AlertTriangle className="size-4" />{late.length === 1 ? '1 objetivo atrasado' : `${late.length} objetivos atrasados`}</p>
+          <ul className="mt-2 space-y-1">
+            {late.slice(0, 3).map((g) => (
+              <li key={g.id}>
+                <button onClick={() => openGoal(g.id)} className="flex w-full items-center justify-between gap-3 rounded px-1 py-1 text-left text-sm hover:bg-accent/50">
+                  <span className="min-w-0 truncate">{g.title}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">venceu em {formatDate(g.deadline)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {late.length > 3 && <Button variant="ghost" size="sm" className="mt-1" onClick={() => showGoals({ status: 'overdue' })}>Ver todos ({late.length})</Button>}
+        </Card>
+      )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Total de objetivos" value={s.total} icon={<Target className="size-4" />} tone="#6366f1" onClick={() => showGoals({})} />

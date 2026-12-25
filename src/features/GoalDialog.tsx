@@ -83,6 +83,8 @@ function GoalForm() {
     <DialogContent
       title={existing ? 'Editar objetivo' : 'Novo objetivo'}
       description={`Planejamento: ${activePlan.name}`}
+      // um toque fora do diálogo (comum no celular) não deve descartar o que foi digitado; Esc, X e Cancelar continuam fechando
+      onInteractOutside={(e) => e.preventDefault()}
     >
       <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
         <div className="space-y-4 overflow-y-auto px-5 py-4">

@@ -3,6 +3,7 @@ import { GoalDialog } from '@/features/GoalDialog'
 import { Dashboard } from '@/pages/Dashboard'
 import { Goals } from '@/pages/Goals'
 import { Planning } from '@/pages/Planning'
+import { Settings } from '@/pages/Settings'
 import { Timeline } from '@/pages/Timeline'
 import { AuthGate, useAuth } from '@/auth'
 import { StoreProvider } from '@/store'
@@ -15,6 +16,7 @@ function Router() {
     case 'planning': return <Planning />
     case 'goals': return <Goals />
     case 'timeline': return <Timeline />
+    case 'settings': return <Settings />
     default: return <Dashboard />
   }
 }

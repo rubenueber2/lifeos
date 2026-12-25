@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
+import { LegalDialog, type LegalKind } from '@/features/Legal'
 import { supabase } from '@/lib/supabase'
 
 const redirectTo = () => `${window.location.origin}${window.location.pathname}`
@@ -38,6 +39,8 @@ export function CloudLogin() {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
+  const [accepted, setAccepted] = useState(false)
+  const [legal, setLegal] = useState<LegalKind | null>(null)
 
   const go = (m: Mode) => { setMode(m); setError(''); setInfo('') }
 
@@ -48,6 +51,7 @@ export function CloudLogin() {
     if (!email.trim()) return setError('Informe o e-mail.')
     if (mode !== 'forgot' && !pwd) return setError('Informe a senha.')
     if (mode === 'signup' && pwd.length < MIN_PASSWORD) return setError(`A senha precisa ter ao menos ${MIN_PASSWORD} caracteres.`)
+    if (mode === 'signup' && !accepted) return setError('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.')
 
     setBusy(true)
     try {
@@ -106,6 +110,15 @@ export function CloudLogin() {
               <Input id="l-pwd" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={pwd} onChange={(e) => { setPwd(e.target.value); setError('') }} />
             </div>
           )}
+          {mode === 'signup' && (
+            <label className="flex items-start gap-2 text-xs text-muted-foreground">
+              <input type="checkbox" className="mt-0.5 size-4 accent-[hsl(var(--primary))]" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); setError('') }} />
+              <span>
+                Li e aceito os <button type="button" className="text-primary underline" onClick={() => setLegal('terms')}>Termos de Uso</button> e
+                a <button type="button" className="text-primary underline" onClick={() => setLegal('privacy')}>Política de Privacidade</button>.
+              </span>
+            </label>
+          )}
           {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           {info && <p role="status" className="text-xs text-success">{info}</p>}
           <Button type="submit" className="w-full" disabled={busy}>
@@ -120,7 +133,12 @@ export function CloudLogin() {
           </>}
           {mode !== 'signin' && <button type="button" className="hover:underline" onClick={() => go('signin')}>Voltar para entrar</button>}
         </div>
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">
+          <button type="button" className="hover:underline" onClick={() => setLegal('terms')}>Termos de Uso</button> ·{' '}
+          <button type="button" className="hover:underline" onClick={() => setLegal('privacy')}>Privacidade</button>
+        </p>
       </Card>
+      <LegalDialog kind={legal} onClose={() => setLegal(null)} />
     </main>
   )
 }

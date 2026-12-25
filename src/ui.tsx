@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { EMPTY_FILTERS, type Filters } from '@/lib/goals'
 
-export type Page = 'dashboard' | 'planning' | 'goals' | 'timeline'
+export type Page = 'dashboard' | 'planning' | 'goals' | 'timeline' | 'settings'
 
 interface UI {
   page: Page

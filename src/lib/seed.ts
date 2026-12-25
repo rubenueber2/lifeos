@@ -15,7 +15,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
 
 export const defaultPlan = (): Plan => {
   const y = new Date().getFullYear()
-  return { id: uid(), name: `Plano ${y + 1}–${y + 5}`, startYear: y + 1, endYear: y + 5 }
+  return { id: uid(), name: 'Meu planejamento', startYear: y + 1, endYear: y + 5 }
 }
 
 export const emptyData = (): AppData => {
@@ -49,4 +49,26 @@ export const sampleData = (): AppData => {
     priority: 'medium', reward: '', notes: '', tasks: [], createdAt: now,
   }))
   return { version: 1, plans: [plan], categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })), goals, activePlanId: plan.id }
+}
+
+/** Objetivos de partida (pt-BR) para quem acaba de criar a conta; prazos distribuídos dentro do período do plano. */
+export const starterGoals = (plan: Plan, categories: Category[]): Goal[] => {
+  const span = Math.max(0, plan.endYear - plan.startYear)
+  const rows: [string, string, number][] = [
+    ['Montar reserva de emergência (6 meses de despesas)', 'cat-financas', 0],
+    ['Quitar dívidas e sair do cheque especial', 'cat-financas', 0],
+    ['Fazer um curso ou certificação na minha área', 'cat-educacao', 1],
+    ['Aprender inglês até o nível intermediário', 'cat-educacao', 2],
+    ['Conseguir uma promoção ou nova oportunidade', 'cat-carreira', 2],
+    ['Fazer check-up médico e exercícios 3x por semana', 'cat-saude', 0],
+    ['Viagem em família', 'cat-viagens', 1],
+    ['Comprar a casa própria / financiar o imóvel', 'cat-moradia', Math.min(span, 4)],
+  ]
+  const now = new Date().toISOString()
+  return rows.map(([title, cat, offset]) => ({
+    id: uid(), planId: plan.id, title,
+    categoryId: categories.some((c) => c.id === cat) ? cat : categories[0].id,
+    description: '', deadline: `${Math.min(plan.startYear + offset, plan.endYear)}-12-31`,
+    progress: 0, priority: 'medium' as const, reward: '', notes: '', tasks: [], createdAt: now,
+  }))
 }
